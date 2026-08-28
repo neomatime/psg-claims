@@ -1,0 +1,10 @@
+export type Person={id:string;name:string;relationship:"policyholder"|"driver"|"passenger"|"third-party"|"witness";mobile?:string;vehicleRegistration?:string};
+export type EvidenceItem={id:string;name:string;kind:"photo"|"document"|"video";size:string;status:"uploaded"|"required"|"recommended"|"outstanding"|"under-review"|"failed";description?:string;requirementId?:string;previewUrl?:string};
+export type PolicyDocument={id:string;name:string;date:string;size:string};
+export type ClientProfile={id:string;name:string;initials:string;idNumber:string;email:string;mobile:string;address:string};
+export type AdvisorProfile={id:string;name:string;initials:string;email:string;mobile:string};
+export type ClaimActivity={date:string;title:string;detail?:string};
+export type Message={id:string;conversationId:string;sender:"client"|"advisor"|"system";text:string;time:string;read:boolean;attachment?:string};
+export type Notification={id:string;title:string;detail:string;time:string;read:boolean;claimId?:string;kind:"update"|"action"|"message"};
+export type InformationRequest={id:string;claimId:string;type:string;requiredItem:string;reason:string;dueDate:string;message:string;status:"draft"|"sent"|"overdue"};
+export type ReviewRequest={id:string;claimId:string;reference:string;reason:string;outcome:string;detail:string;status:"draft"|"submitted"|"under-review"|"complete"};

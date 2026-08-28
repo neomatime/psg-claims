@@ -1,0 +1,2 @@
+.client-home-header{height:92px;background:linear-gradient(105deg,var(--blue-dark),var(--cyan));display:flex;align-items:center;justify-content:space-between;padding:14px 22px;color:white}.client-home-header img{display:block;width:112px;height:auto;max-height:64px;object-fit:contain}
+.profile-link{color:white;border-radius:50%;display:inline-flex}.profile-link:hover .avatar,.profile-link:focus-visible .avatar{background:#ffffff24}

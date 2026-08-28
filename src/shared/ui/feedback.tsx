@@ -1,0 +1,9 @@
+import {useEffect,type ReactNode} from "react";
+import {Button} from "./primitives";
+import {Icon} from "./Icon";
+export function InformationPanel({children,title}:{children:ReactNode;title?:string}){return <aside className="panel info" aria-label={title}><span className="panel-icon"><Icon name="info"/></span><div>{title&&<strong>{title}</strong>}{children}</div></aside>}
+export function WarningPanel({children,title}:{children:ReactNode;title?:string}){return <aside className="panel warning"><span className="panel-icon"><Icon name="warning"/></span><div>{title&&<strong>{title}</strong>}{children}</div></aside>}
+export function SuccessPanel({children,title}:{children:ReactNode;title?:string}){return <aside className="panel success"><span className="panel-icon"><Icon name="check"/></span><div>{title&&<strong>{title}</strong>}{children}</div></aside>}
+export function EmptyState({title,detail,action}:{title:string;detail:string;action?:ReactNode}){return <div className="empty-state"><Icon name="info"/><h2>{title}</h2><p>{detail}</p>{action}</div>}
+export function Toast({message,onClose}:{message:string;onClose:()=>void}){useEffect(()=>{const id=setTimeout(onClose,3000);return()=>clearTimeout(id)},[onClose]);return <div className="toast" role="status" aria-live="polite">{message}</div>}
+export function ConfirmationModal({open,title,children,onConfirm,onCancel}:{open:boolean;title:string;children:ReactNode;onConfirm:()=>void;onCancel:()=>void}){if(!open)return null;return <div className="modal-backdrop" role="presentation" onMouseDown={onCancel}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onMouseDown={event=>event.stopPropagation()}><h2 id="modal-title">{title}</h2><div>{children}</div><div className="button-row"><Button kind="secondary" onClick={onCancel}>Cancel</Button><Button kind="danger" onClick={onConfirm}>Delete</Button></div></div></div>}

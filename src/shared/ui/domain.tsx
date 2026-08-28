@@ -1,0 +1,14 @@
+import type {ReactNode} from "react";
+import {Link} from "react-router-dom";
+import type {Claim} from "../../entities/claim";
+import type {ClaimActivity,PolicyDocument} from "../../entities/prototype";
+import {Button,Card,StatusPill} from "./primitives";
+import {Icon} from "./Icon";
+export const stages=["Submitted","Assessment","Repairs","Complete"] as const;
+export function StageTracker({current,review=false}:{current:number;review?:boolean}){const labels=review?["Received","Assigned","Under review","Outcome"]:stages;return <div className="stage-tracker" aria-label="Progress">{labels.map((stage,index)=><div key={stage} className={index<current?"done":index===current?"current":"pending"} aria-current={index===current?"step":undefined}><span>{index<current?<Icon name="check"/>:""}</span><small>{stage}</small></div>)}</div>}
+export function Timeline({items}:{items:ClaimActivity[]}){return <ol className="timeline">{items.map((item,index)=><li key={`${item.date}-${index}`}><time>{item.date}</time><span/><div><strong>{item.title}</strong>{item.detail&&<small>{item.detail}</small>}</div></li>)}</ol>}
+export function ClaimCard({claim,to}:{claim:Claim;to:string}){const tone=claim.status==="completed"?"green":claim.status==="action-required"?"orange":"blue";return <Link className="claim-card" to={to}><div><StatusPill tone={tone}>{claim.status}</StatusPill><h3>{claim.incidentType}</h3><p>{claim.insuredItem}</p><small>{claim.incidentDate} · Claim •••• {claim.claimNumber}</small><strong className="latest">{claim.latestUpdate}</strong></div><span className="chevron"><Icon name="chevron-right"/></span></Link>}
+export function DocumentRow({document,onDownload,action}:{document:PolicyDocument;onDownload:()=>void;action?:ReactNode}){return <div className="document-row"><span className="document-icon"><Icon name="document"/></span><div><strong>{document.name}</strong><small>{document.date} · {document.size}</small></div>{action??<Button kind="text" onClick={onDownload}>Download</Button>}</div>}
+export function RegistrationNav({current}:{current:number}){const labels=["Claim type","Incident","Details","Evidence","Review","Submit"];return <><p className="step-count">Stage {current+1} of 6</p><div className="progress-bars">{labels.map((label,index)=><span className={index<=current?"active":""} key={label}/>)}</div><div className="registration-tabs">{labels.map((label,index)=><span key={label} className={index===current?"active":index<current?"done":""} aria-current={index===current?"step":undefined}>{label}{index<current&&<Icon name="check"/>}</span>)}</div></>}
+export function PageActions({children,className=""}:{children:ReactNode;className?:string}){return <div className={`page-actions ${className}`}>{children}</div>}
+export function BorderedCard({children}:{children:ReactNode}){return <Card>{children}</Card>}

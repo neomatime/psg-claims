@@ -1,0 +1,1 @@
+export const paths={signIn:"/",client:"/client",advisor:"/advisor",clientRegister:"/client/claims/register",advisorRegister:"/advisor/clients/:clientId/claims/register",claim:"/claims/:claimId"} as const;

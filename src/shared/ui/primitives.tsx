@@ -1,0 +1,11 @@
+import type {ButtonHTMLAttributes,HTMLAttributes,ReactNode} from "react";
+import {Link,type LinkProps} from "react-router-dom";
+import {Icon} from "./Icon";
+export function Button({kind="primary",className="",loading=false,children,disabled,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{kind?:"primary"|"secondary"|"text"|"danger";loading?:boolean}){return <button className={`button ${kind} ${className}`} aria-busy={loading||undefined} disabled={disabled||loading} {...props}>{loading&&<span className="loading-spinner" aria-hidden="true"/>}{children}</button>}
+export function ButtonLink({kind="primary",className="",...props}:LinkProps&{kind?:"primary"|"secondary"|"text"}){return <Link className={`button ${kind} ${className}`} {...props}/>}
+export function Card({children,className="",...props}:HTMLAttributes<HTMLElement>&{children:ReactNode}){return <section className={`card ${className}`} {...props}>{children}</section>}
+export function SectionHeading({children,action}:{children:ReactNode;action?:ReactNode}){return <div className="section-heading"><h2>{children}</h2>{action}</div>}
+export function StatusPill({children,tone="blue"}:{children:ReactNode;tone?:"blue"|"orange"|"green"|"grey"}){return <span className={`status-pill ${tone}`}>{children}</span>}
+export function ListRow({title,detail,to,badge,leading,onClick,className=""}:{title:string;detail?:string;to?:string;badge?:ReactNode;leading?:ReactNode;onClick?:()=>void;className?:string}){const body=<>{leading&&<span className="row-leading">{leading}</span>}<span className="row-copy"><strong>{title}</strong>{detail&&<small>{detail}</small>}</span>{badge}<span className="chevron" aria-hidden="true"><Icon name="chevron-right"/></span></>;const classes=`list-row ${className}`;return to?<Link className={classes} to={to}>{body}</Link>:onClick?<button type="button" className={classes} onClick={onClick}>{body}</button>:<div className={`${classes} static-row`}>{body}</div>}
+export function DetailRow({label,value}:{label:string;value:ReactNode}){return <div className="detail-row"><strong>{label}</strong><span>{value}</span></div>}
+export function Badge({children}:{children:ReactNode}){return <span className="badge">{children}</span>}
