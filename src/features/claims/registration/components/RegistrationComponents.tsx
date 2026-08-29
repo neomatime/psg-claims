@@ -7,10 +7,25 @@ import {Button,Card,FormField,Icon,InformationPanel,SelectField,StatusPill,TextA
 import {getActiveQuestions,type EvidenceRequirement,type QuestionConfig,type SelectionOption} from "../config/claimJourneys";
 import type {ValidationErrors} from "../validation/registration.schema";
 import {useClaimRegistration} from "../state/claim-registration.store";
+import {isFutureIncidentTime} from "../utils/dateTime";
+import {DateSelector} from "./inputs/DateSelector";
+import {TimeSelector} from "./inputs/TimeSelector";
+import {AddressAutocomplete} from "./location/AddressAutocomplete";
 
 export function SelectionCards({name,legend,options,value,onChange,error}:{name:string;legend:string;options:SelectionOption[];value:string;onChange:(value:string)=>void;error?:string}){return <fieldset className="selection-group"><legend>{legend}</legend><div className="selection-card-grid">{options.map(option=><label key={option.value} className={`policy-choice selection-card ${value===option.value?"selected":""}`}><input type="radio" name={name} value={option.value} checked={value===option.value} onChange={()=>onChange(option.value)}/><span><strong>{option.label}</strong>{option.description&&<small>{option.description}</small>}</span></label>)}</div>{error&&<small className="field-error" role="alert">{error}</small>}</fieldset>}
 
-export function ClaimQuestionRenderer({questions,errors}:{questions:QuestionConfig[];errors:ValidationErrors}){const {draft,update}=useClaimRegistration();const setAnswer=(id:string,value:RegistrationAnswer)=>{const next={...draft.answers,[id]:value};const active=new Set(getActiveQuestions({...draft,answers:next}).map(question=>question.id));update({answers:Object.fromEntries(Object.entries(next).filter(([key])=>active.has(key)))})};return <div className="question-groups">{questions.map(question=><Question key={question.id} question={question} value={draft.answers[question.id]} error={errors[`answers.${question.id}`]} onChange={value=>setAnswer(question.id,value)}/>)}</div>}
+export function ClaimQuestionRenderer({questions,errors,onClearError}:{questions:QuestionConfig[];errors:ValidationErrors;onClearError:(key:string)=>void}){
+  const {draft,update}=useClaimRegistration();
+  const setAnswer=(id:string,value:RegistrationAnswer)=>{const next={...draft.answers,[id]:value};const active=new Set(getActiveQuestions({...draft,answers:next}).map(question=>question.id));update({answers:Object.fromEntries(Object.entries(next).filter(([key])=>active.has(key)))});onClearError(`answers.${id}`)};
+  const setEnhanced=(id:string,value:string|null,patch:Partial<typeof draft>)=>{const next={...(patch.answers??draft.answers)};if(value)next[id]=value;else delete next[id];const active=new Set(getActiveQuestions({...draft,...patch,answers:next}).map(question=>question.id));update({...patch,answers:Object.fromEntries(Object.entries(next).filter(([key])=>active.has(key)))});onClearError(`answers.${id}`)};
+  return <div className="question-groups">{questions.map(question=>{
+    const error=errors[`answers.${question.id}`];
+    if(question.id==="incidentDate")return <DateSelector key={question.id} label={question.label} value={draft.incidentDate||String(draft.answers.incidentDate??"")} error={error} onChange={value=>{const patch:Partial<typeof draft>={incidentDate:value};if(draft.incidentTime&&isFutureIncidentTime(draft.incidentTime,value)){patch.incidentTime=null;patch.incidentTimePrecision=null;const next={...draft.answers};delete next.incidentTime;patch.answers=next}setEnhanced(question.id,value,patch)}}/>;
+    if(question.id==="incidentTime")return <TimeSelector key={question.id} label={question.label} value={draft.incidentTime} precision={draft.incidentTimePrecision} incidentDate={draft.incidentDate} error={error} onChange={(value,precision)=>setEnhanced(question.id,precision==="unknown"?"Time unknown":value,{incidentTime:value,incidentTimePrecision:precision})}/>;
+    if(question.id==="incidentLocation")return <AddressAutocomplete key={question.id} label={question.label} query={draft.incidentLocationQuery} location={draft.incidentLocation} error={error} onQueryChange={value=>setEnhanced(question.id,null,{incidentLocationQuery:value,incidentLocation:null})} onSelect={location=>setEnhanced(question.id,location.formattedAddress,{incidentLocation:location,incidentLocationQuery:location.formattedAddress})}/>;
+    return <Question key={question.id} question={question} value={draft.answers[question.id]} error={error} onChange={value=>setAnswer(question.id,value)}/>;
+  })}</div>;
+}
 
 function Question({question,value,error,onChange}:{question:QuestionConfig;value:RegistrationAnswer|undefined;error?:string;onChange:(value:RegistrationAnswer)=>void}){
   if(question.type==="textarea")return <TextAreaField label={question.label} placeholder={question.placeholder} hint={question.hint} value={String(value??"")} error={error} onChange={event=>onChange(event.target.value)}/>;
