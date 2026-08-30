@@ -72,7 +72,7 @@ export function ClaimsConcierge(){
     {open&&<div className="concierge-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)closeConcierge()}}>
       <section ref={panelRef} id="claims-concierge" className="concierge-panel" role="dialog" aria-modal="true" aria-labelledby="concierge-title" onKeyDown={keepFocus}>
         <div className="concierge-header">
-          <span className="concierge-header-icon"><Icon name="chat"/></span>
+          <span className="concierge-header-icon" aria-hidden="true"><img src="/psg_insure_logo.jpeg" alt="" width="200" height="200"/></span>
           <span className="concierge-header-copy"><strong id="concierge-title">PSG Claims Concierge</strong><small><i className={`concierge-presence ${isOnline?"online":"offline"}`}/>{isOnline?"Available · Claims support":"Offline"}</small></span>
           <span className="concierge-header-actions"><button type="button" onClick={closeConcierge} aria-label="Minimize Claims Concierge" title="Minimize"><Icon name="minus"/></button><button type="button" onClick={closeConcierge} aria-label="Close Claims Concierge" title="Close"><Icon name="close"/></button></span>
         </div>

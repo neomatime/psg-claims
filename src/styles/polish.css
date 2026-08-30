@@ -52,8 +52,8 @@
 .concierge-backdrop{top:0;right:0;bottom:auto;left:0;height:calc(100vh - var(--keyboard-offset));padding:10px 10px max(8px,env(safe-area-inset-bottom));background:#071d4b80;animation:concierge-backdrop-in .16s ease both}
 .concierge-panel{display:flex;flex-direction:column;width:calc(100% - 0px);height:min(82dvh,720px);max-height:calc(100% - 2px);border:1px solid #cbd9e4;border-radius:18px 18px 14px 14px;background:#f7fafc;box-shadow:0 -10px 34px #071d4b38;animation:concierge-panel-in .2s cubic-bezier(.2,.75,.35,1) both}
 .concierge-header{flex:0 0 auto;min-height:70px;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;padding:9px 10px 9px 15px;background:linear-gradient(110deg,var(--blue-dark),#008cd8)}
-.concierge-header-icon{width:36px;height:36px;border-color:#ffffff78;background:#ffffff12}
-.concierge-header-icon .icon{width:20px;height:20px}
+.concierge-header-icon{width:36px;height:36px;overflow:hidden;border-color:#ffffff78;background:#08a9dc}
+.concierge-header-icon img{display:block;width:100%;height:100%;object-fit:cover}
 .concierge-header-copy{min-width:0;line-height:1.15}
 .concierge-header-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
 .concierge-header-copy small{display:flex;align-items:center;gap:6px;margin-top:5px;color:#e9f7ff;font-size:.76rem}
