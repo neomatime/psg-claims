@@ -69,3 +69,22 @@ test("searchable item dialog has screen-reader semantics and no contrast violati
   const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
   expect(widths.scroll).toBeLessThanOrEqual(widths.client);
 });
+
+test("date and time selector actions stay inside a short phone viewport",async({page})=>{
+  await page.setViewportSize({width:390,height:740});
+  await signIn(page);
+  await openAllRiskDetails(page);
+
+  for(const selector of ["When did it happen?","Approximately what time?"]){
+    await page.getByRole("button",{name:selector}).click();
+    const dialog=page.getByRole("dialog",{name:selector==="When did it happen?"?"Select incident date":"Select approximate time"});
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button",{name:"Cancel"})).toBeVisible();
+    await expect(dialog.getByRole("button",{name:"Confirm"})).toBeVisible();
+    await expect.poll(()=>dialog.evaluate(element=>Math.ceil(element.getBoundingClientRect().bottom))).toBeLessThanOrEqual(741);
+    const geometry=await dialog.evaluate(element=>{const rect=element.getBoundingClientRect();return{top:rect.top,bottom:rect.bottom,viewport:window.innerHeight}});
+    expect(geometry.top).toBeGreaterThanOrEqual(0);
+    expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport+1);
+    await dialog.getByRole("button",{name:new RegExp(`^Close ${selector==="When did it happen?"?"Select incident date":"Select approximate time"}$`)}).click();
+  }
+});

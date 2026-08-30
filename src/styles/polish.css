@@ -183,7 +183,7 @@
 @media (prefers-reduced-motion:reduce){.selector-backdrop,.selector-sheet,.field-spinner{animation:none}}
 
 /* Compact mobile claim capture and accessible feedback */
-.registration-step{animation:registration-step-in .18s ease-out both}
+.registration-step{animation:registration-step-in .18s ease-out}
 .save-later-action{width:100%;margin-top:12px}
 .validation-summary{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid #e9a8a2;border-left:4px solid var(--danger);border-radius:var(--radius);background:#fff6f5;color:#681d17;animation:feedback-in .18s ease-out}
 .validation-summary:focus{outline:3px solid #ffbf47;outline-offset:2px}
@@ -200,7 +200,7 @@
 .picker-options{min-height:0;display:grid;flex:1;gap:5px;overflow:auto;overscroll-behavior:contain;padding:2px}
 .picker-options>button{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #d2d9df;border-radius:8px;background:white;padding:10px 12px;color:var(--navy);font-weight:700;text-align:left;cursor:pointer}.picker-options>button:hover,.picker-options>button:focus-visible{border-color:var(--blue);background:var(--pale-blue)}.picker-options>button[aria-selected=true]{border-color:#83bce8;background:#f2f9fe}.picker-options>button .icon{width:20px;height:20px;color:var(--green)}.picker-empty{padding:24px 12px;text-align:center;color:#4e5a6d}
 
-@keyframes registration-step-in{from{opacity:.35;transform:translateX(8px)}to{opacity:1;transform:none}}
+@keyframes registration-step-in{from{opacity:.35}to{opacity:1}}
 
 @media (max-width:430px){
   .registration-page .page-content{padding:11px 16px calc(132px + env(safe-area-inset-bottom))}
