@@ -7,18 +7,20 @@ import type {ConciergeContext,ConciergeJourneyContext,ConciergeMessage,Concierge
 
 type ConciergeValue={open:boolean;unread:boolean;isOnline:boolean;messages:ConciergeMessage[];responding:boolean;error:string|null;context:ConciergeContext;suggestions:ConciergeSuggestion[];openConcierge:()=>void;closeConcierge:()=>void;ask:(question:string)=>void;retry:()=>void;setJourneyContext:(context:ConciergeJourneyContext|null)=>void};
 const Context=createContext<ConciergeValue|null>(null);
+const conversationKey=(userId:string|undefined)=>`psg-claims.concierge.${userId??"guest"}`;
+function loadConversation(userId:string|undefined){try{const value=sessionStorage.getItem(conversationKey(userId));if(!value)return[];const parsed=JSON.parse(value) as ConciergeMessage[];return Array.isArray(parsed)?parsed.slice(-30):[]}catch{return[]}}
 
 export function ClaimsConciergeProvider({children}:{children:ReactNode}){
   const {pathname}=useLocation();
   const {user}=useAuth();
   const [open,setOpen]=useState(false);
   const [unread,setUnread]=useState(false);
-  const [messages,setMessages]=useState<ConciergeMessage[]>([]);
+  const [messages,setMessages]=useState<ConciergeMessage[]>(()=>loadConversation(user?.id));
   const [responding,setResponding]=useState(false);
   const [error,setError]=useState<string|null>(null);
   const [isOnline,setIsOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine);
   const [journey,setJourneyContextState]=useState<ConciergeJourneyContext|null>(null);
-  const nextId=useRef(1);
+  const nextId=useRef(messages.reduce((largest,message)=>Math.max(largest,message.id),0)+1);
   const openRef=useRef(false);
   const respondingRef=useRef(false);
   const lastQuestion=useRef<string|null>(null);
@@ -29,6 +31,7 @@ export function ClaimsConciergeProvider({children}:{children:ReactNode}){
   const suggestions=useMemo(()=>getConciergeSuggestions(context),[context]);
 
   useEffect(()=>{const online=()=>setIsOnline(true);const offline=()=>setIsOnline(false);window.addEventListener("online",online);window.addEventListener("offline",offline);return()=>{window.removeEventListener("online",online);window.removeEventListener("offline",offline)}},[]);
+  useEffect(()=>{try{sessionStorage.setItem(conversationKey(user?.id),JSON.stringify(messages.slice(-30)))}catch{/* Conversation persistence is a progressive enhancement. */}},[messages,user?.id]);
   useEffect(()=>()=>controller.current?.abort(),[]);
 
   const openConcierge=useCallback(()=>{openRef.current=true;setOpen(true);setUnread(false)},[]);

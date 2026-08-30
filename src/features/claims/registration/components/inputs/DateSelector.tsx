@@ -22,10 +22,10 @@ export function DateSelector({label,value,onChange,error,minimumDate,disabled=fa
   return <div className={`form-field enhanced-field ${error?"has-error":""}`}>
     <span id="incident-date-label">{label}</span>
     <div className={`enhanced-input-shell ${value?"completed":""}`}>
-      <Icon name="calendar"/><button type="button" className="enhanced-input-trigger" onClick={launch} disabled={disabled} aria-labelledby="incident-date-label" aria-haspopup="dialog"><span className={value?"":"placeholder"}>{value?formatDateOnly(value):"Select incident date"}</span></button>
+      <Icon name="calendar"/><button type="button" className="enhanced-input-trigger" onClick={launch} disabled={disabled} aria-labelledby="incident-date-label" aria-haspopup="dialog" aria-invalid={Boolean(error)} aria-describedby={error?"incident-date-error":undefined}><span className={value?"":"placeholder"}>{value?formatDateOnly(value):"Select incident date"}</span></button>
       {value&&<button type="button" className="enhanced-clear" onClick={()=>onChange("")} disabled={disabled} aria-label="Clear incident date"><Icon name="close"/></button>}
     </div>
-    {error&&<small className="field-error" role="alert">{error}</small>}
+    {error&&<small id="incident-date-error" className="field-error" role="alert">{error}</small>}
     <SelectorDialog open={open} title="Select incident date" onClose={close}>
       <div className="calendar-toolbar">
         <button type="button" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))} disabled={month<=firstMonth} aria-label="Previous month"><Icon name="chevron-right"/></button>

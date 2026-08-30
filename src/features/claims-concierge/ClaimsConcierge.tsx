@@ -71,11 +71,11 @@ export function ClaimsConcierge(){
     {!open&&context.persona!=="guest"&&<button type="button" className="concierge-toggle" onClick={openConcierge} aria-label="Open PSG Claims Concierge" aria-expanded="false" aria-controls="claims-concierge" data-tooltip="Claims concierge"><Icon name="chat"/>{unread&&<span className="concierge-unread" aria-label="New concierge message"/>}</button>}
     {open&&<div className="concierge-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)closeConcierge()}}>
       <section ref={panelRef} id="claims-concierge" className="concierge-panel" role="dialog" aria-modal="true" aria-labelledby="concierge-title" onKeyDown={keepFocus}>
-        <header className="concierge-header">
+        <div className="concierge-header">
           <span className="concierge-header-icon"><Icon name="chat"/></span>
           <span className="concierge-header-copy"><strong id="concierge-title">PSG Claims Concierge</strong><small><i className={`concierge-presence ${isOnline?"online":"offline"}`}/>{isOnline?"Available · Claims support":"Offline"}</small></span>
           <span className="concierge-header-actions"><button type="button" onClick={closeConcierge} aria-label="Minimize Claims Concierge" title="Minimize"><Icon name="minus"/></button><button type="button" onClick={closeConcierge} aria-label="Close Claims Concierge" title="Close"><Icon name="close"/></button></span>
-        </header>
+        </div>
         {tags.length>0&&<div className="concierge-context" aria-label="Current concierge context">{tags.map((tag,index)=><span key={`${tag}-${index}`}>{tag}</span>)}</div>}
         <div ref={conversationRef} className="concierge-conversation" aria-live="polite" aria-relevant="additions">
           <div className="concierge-message-row assistant">
