@@ -21,8 +21,35 @@ policeQuestions[1].condition={field:"policeContacted",equals:"yes"};
 const injuryQuestions:QuestionConfig[]=[yn("injuries","Was anyone injured?","parties"),area("injuryDetails","Tell us briefly about the injuries","parties",false)];
 injuryQuestions[1].condition={field:"injuries",equals:"yes"};
 
+export const allRiskItemOptions:SelectionOption[]=[
+ {value:"mobile-phone",label:"Mobile phone"},
+ {value:"tablet",label:"Tablet"},
+ {value:"laptop",label:"Laptop or notebook"},
+ {value:"smartwatch-wearable",label:"Smartwatch or connected wearable"},
+ {value:"mobile-router",label:"Mobile router or Wi-Fi hotspot"},
+ {value:"camera",label:"Camera, lens or video equipment"},
+ {value:"drone",label:"Drone"},
+ {value:"gaming-console",label:"Portable gaming console"},
+ {value:"audio-equipment",label:"Headphones or portable audio equipment"},
+ {value:"jewellery",label:"Jewellery"},
+ {value:"watch",label:"Watch"},
+ {value:"eyewear",label:"Prescription glasses or sunglasses"},
+ {value:"bicycle",label:"Bicycle"},
+ {value:"sports-equipment",label:"Sports or golf equipment"},
+ {value:"musical-instrument",label:"Musical instrument"},
+ {value:"medical-device",label:"Medical device or hearing aid"},
+ {value:"tools",label:"Portable tools or equipment"},
+ {value:"handbag-luggage",label:"Handbag or luggage"},
+ {value:"other-portable-item",label:"Other portable item"},
+];
+const imeiItemCategories=allRiskItemOptions.filter(option=>["mobile-phone","tablet","smartwatch-wearable","mobile-router"].includes(option.value)).map(option=>option.value);
+const allRiskItemQuestions:QuestionConfig[]=[
+ {id:"itemCategory",label:"What item is affected?",type:"select",section:"asset",required:true,options:allRiskItemOptions},
+ {id:"imeiNumber",label:"IMEI number (if available)",type:"text",section:"asset",placeholder:"Enter the 15-digit IMEI",condition:{field:"itemCategory",oneOf:imeiItemCategories}},
+];
+
 export const claimJourneys:ClaimJourneyConfig[]=[
- {id:"all-risk",label:"All Risk",description:"Portable personal items",policyTags:["All Risk"],questions:[...sharedIncident,text("itemCategory","What item is affected?","asset",true,"For example, mobile phone or laptop")],evidence:[ev("ownership","Proof of ownership","Invoice, receipt or other ownership information"),ev("item-details","Item identification","Serial number, IMEI or item photographs")],incidents:[
+ {id:"all-risk",label:"All Risk",description:"Portable personal items",policyTags:["All Risk"],questions:[...sharedIncident,...allRiskItemQuestions],evidence:[ev("ownership","Proof of ownership","Invoice, receipt or other ownership information"),ev("item-details","Item identification","Serial number, IMEI or item photographs")],incidents:[
   {id:"lost",label:"Lost",description:"The item cannot be located",evidence:[ev("loss-support","Supporting information","Tracking information or other useful records")]},
   {id:"stolen",label:"Stolen",description:"The item was taken",subQuestion:"How was the item stolen?",subOptions:[{value:"with-force",label:"With Force",description:"Force, threat or forced entry was involved"},{value:"without-force",label:"Without Force",description:"No force, threat or forced entry was involved"}],questions:[...policeQuestions],evidence:[ev("theft-reference","Theft reference information","SAPS case information where available"),ev("ownership-theft","Proof of ownership","Invoice, receipt or item schedule")]},
   {id:"damaged",label:"Damaged",description:"The item was physically damaged",subQuestion:"What caused the damage?",subOptions:[{value:"lightning",label:"Lightning"},{value:"water-storm-rain",label:"Water / Storm / Rain"},{value:"accidental-damage",label:"Accidental Damage"}],evidence:[ev("damage-photos","Photos of the damaged item","Clear photographs from more than one angle","required")],subEvidence:{lightning:[ev("technical-assessment","Technical assessment","Assessment or repair quotation where available")],"water-storm-rain":[ev("inspection","Inspection or repair information","Supporting assessment where available")],"accidental-damage":[ev("repair-quote","Repair quotation","Quotation where the item has been assessed")]}}

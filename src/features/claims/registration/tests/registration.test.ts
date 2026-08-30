@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import type {RegistrationDraft} from "../../../../entities/claim";
-import {claimJourneys,getActiveQuestions,getEvidenceRequirements,getIncident} from "../config/claimJourneys";
+import {allRiskItemOptions,claimJourneys,getActiveQuestions,getEvidenceRequirements,getIncident} from "../config/claimJourneys";
 import {emptyRegistrationDraft} from "../state/claim-registration.store";
 import {validateStep} from "../validation/registration.schema";
 
@@ -19,6 +19,9 @@ describe("shared category-driven registration",()=>{
     });
   });
   it("supports the required All Risk stolen classification without repeating the description",()=>{const draft=makeDraft({claimCategory:"all-risk",incidentType:"stolen",subJourney:"with-force"});expect(getIncident(draft)?.subOptions?.map(item=>item.label)).toEqual(["With Force","Without Force"]);expect(getActiveQuestions(draft).map(item=>item.id)).toEqual(["incidentDate","incidentTime","incidentLocation","description","itemCategory","policeContacted"])});
+  it("offers a comprehensive All Risk item dropdown with an explicit fallback",()=>{const question=getActiveQuestions(makeDraft({claimCategory:"all-risk",incidentType:"lost"})).find(item=>item.id==="itemCategory");expect(question?.type).toBe("select");expect(question?.options).toEqual(allRiskItemOptions);expect(allRiskItemOptions.map(item=>item.label)).toEqual(expect.arrayContaining(["Mobile phone","Tablet","Laptop or notebook","Jewellery","Bicycle","Medical device or hearing aid","Other portable item"]));expect(allRiskItemOptions.at(-1)?.value).toBe("other-portable-item")});
+  it.each(["mobile-phone","tablet","smartwatch-wearable","mobile-router"])("shows IMEI for the %s category",itemCategory=>{const questions=getActiveQuestions(makeDraft({claimCategory:"all-risk",incidentType:"lost",answers:{itemCategory}}));expect(questions.some(item=>item.id==="imeiNumber")).toBe(true)});
+  it.each(["laptop","camera","jewellery","bicycle","other-portable-item"])("hides IMEI for the %s category",itemCategory=>{const questions=getActiveQuestions(makeDraft({claimCategory:"all-risk",incidentType:"lost",answers:{itemCategory}}));expect(questions.some(item=>item.id==="imeiNumber")).toBe(false)});
   it("shows and hides conditional police reference questions",()=>{const base=makeDraft({claimCategory:"motor",incidentType:"accident-collision",subJourney:"another-vehicle",answers:{policeContacted:"no"}});expect(getActiveQuestions(base).some(item=>item.id==="policeReference")).toBe(false);expect(getActiveQuestions({...base,answers:{policeContacted:"yes"}}).some(item=>item.id==="policeReference")).toBe(true)});
   it("uses the resultant-damage choice for geyser evidence without asking for another inventory",()=>{const draft=makeDraft({claimCategory:"geyser",incidentType:"burst",subJourney:"both"});expect(getActiveQuestions(draft).map(item=>item.id)).toEqual(["incidentDate","incidentTime","incidentLocation","description","waterIsolated"]);expect(getEvidenceRequirements(draft).map(item=>item.id)).toEqual(expect.arrayContaining(["building-damage","contents-damage","plumber-assessment"]))});
   it("keeps the windscreen journey concise and glass-specific",()=>{const draft=makeDraft({claimCategory:"windscreen",incidentType:"front-windscreen",subJourney:"chipped"});expect(getActiveQuestions(draft).map(item=>item.id)).toEqual(["incidentDate","incidentTime","incidentLocation","description","safeToDrive"]);expect(getEvidenceRequirements(draft).map(item=>item.id)).toEqual(["glass-photos"])});
